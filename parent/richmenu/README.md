@@ -35,9 +35,23 @@ layout drop to five equal columns without losing the daily-one hierarchy.
 |---|---|---|---|
 | 1 | 0, 0, 500, 843 | 首頁 | `https://liff.line.me/<LIFF_ID>?s=home` |
 | 2 | 500, 0, 500, 843 | 作業 | `https://liff.line.me/<LIFF_ID>?s=hw` |
-| 3 | 1000, 0, 500, 843 | 課表 | `https://liff.line.me/<LIFF_ID>?s=week` |
+| 3 | 1000, 0, 500, 843 | 成績 | `https://liff.line.me/<LIFF_ID>?s=score` |
 | 4 | 1500, 0, 500, 843 | 餐費 | `https://liff.line.me/<LIFF_ID>?s=meal` |
 | 5 | 2000, 0, 500, 843 | 進度 | `https://liff.line.me/<LIFF_ID>?s=progress` |
+
+**成績 replaced 課表 in column 3** (Patty, 2026-08-30). Two things make this safe:
+the key was **added, not renamed** — `week` still resolves and must forever, or
+the 課表 button in any menu already sitting in a parent's LINE dies silently —
+and 課表 keeps its 首頁 tile, which carries 「今天 18:30 上課」, the daily question
+a parent actually opens the app for. That is the same arrangement 學費 has had
+since 08-20: no button, still reachable, still one tap from 首頁. 成績 mounts
+`sec-scores` (測驗成績) — the child's **entire** graded history, not a window
+(Patty, 2026-08-30) — and costs **one query**; it has its own branch in
+`loadView` precisely so it does not fall through to 進度's three-query +
+chunked-taxonomy path for a screen that shows a single table. 進度 keeps its own
+`sec-exams` (近期測驗, 12 rows) as evidence under the 覆蓋度 number. **The full
+list prints the year and the window does not** — `MM-DD` stopped being unambiguous
+the moment the list could reach back more than twelve exams.
 
 **學費 has no button** (Patty, 2026-08-20) — four collections a year does not earn
 a permanent one, and a standing 未繳 reminder is the opposite of what a parent
@@ -64,7 +78,7 @@ the only record.
 
 ### The `?s=` keys are a published contract
 
-`hw` · `week` · `fee` · `meal` · `progress` are matched against `VIEWS` in
+`hw` · `week` · `score` · `fee` · `meal` · `progress` are matched against `VIEWS` in
 `parent/index.html`. **Each key opens its own SCREEN** — the page mounts only
 that view's cards, and fetches only that view's data (每週課表 is one query;
 the old single-page version fired twelve whichever button was tapped).

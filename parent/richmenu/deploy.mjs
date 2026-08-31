@@ -49,7 +49,13 @@ const COLS = 5, W = Math.floor(2500 / 5), HH = 843;   // 500px columns
 const BUTTONS = [
   ["首頁", "home"],
   ["作業", "hw"],
-  ["課表", "week"],
+  // 成績 took this column from 課表 (Patty, 2026-08-30). Note the KEY changed
+  // too — `week` → `score` — which is allowed only because it is an ADD, not a
+  // rename: `week` still resolves in VIEWS and must keep resolving forever, or
+  // the 課表 button in a menu already sitting in a parent's LINE dies silently.
+  // 課表 keeps its screen and its 首頁 tile (which carries 「今天 18:30 上課」,
+  // the daily question), exactly the arrangement 學費/`fee` has.
+  ["成績", "score"],
   ["餐費", "meal"],
   ["進度", "progress"],
 ];

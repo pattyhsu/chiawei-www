@@ -98,17 +98,21 @@ second children become unbindable with no visible symptom.
 
 ### Gates still standing before a real family binds
 
-- **The Login channel is in `Developing` status.** Only accounts with a role on
-  the channel (i.e. Patty as Admin) can log in — which is what makes the ZZ 測試班
-  pilot naturally private. **Switch it to `Published` before handing a 綁定碼 to
-  any real family**, or their login fails in a way that looks like anything but
-  the real cause.
+- ~~**The Login channel is in `Developing` status.**~~ **CLEARED 2026-08-30 — the
+  channel (2011161502) is `Published`.** Any LINE account can now reach the login,
+  so the ZZ 測試班 pilot is no longer private by accident of the channel state; what
+  keeps a stranger out is the 綁定碼 (owner-minted, rate-limited 10/h, audited).
+  **This is one-way** — LINE does not allow `Published` → `Developing`. The 圖文選單
+  was redeployed the same day and is live to all 337 OA friends.
 - **Set the Privacy policy URL in BOTH LINE places** once the push has made
   `privacy-v2.html` reachable (it was 404 while unpushed, which is why both were
   left blank at creation): the provider-level dialog (OA Manager → Messaging API)
   and the Login channel's Basic settings →
   `https://www.chiaweiedu.com/legal/privacy-v2.html`. Terms of use stays blank —
   the school has none and one must not be invented.
+  ⚠️ **Unverified as of 2026-08-30** — the file is live (200), but whether both
+  fields were actually filled was not confirmed from the console. Check before a
+  real family binds.
 - **Require two-factor authentication is left ON** (LINE's default). The docs say
   *"the behavior of LINE Login authorization requests within the LIFF browser is
   not guaranteed"*, so whether a parent actually sees a 2FA prompt is an open

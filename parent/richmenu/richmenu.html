@@ -76,14 +76,20 @@
     <div class="lbl">作業</div>
   </div>
 
+  <!-- 成績 REPLACED 課表 here (Patty, 2026-08-30). 課表 did not lose its screen:
+       the 首頁 tile still opens it and still carries 「今天 18:30 上課」, which is
+       the daily question a parent actually asks — the same arrangement 學費 has.
+       The KEY changed from `week` to `score`; `week` still resolves and always
+       must (keys are additive, never renamed — a menu already in a parent's LINE
+       cannot be recalled). Icon is a medal rather than a chart: 進度 already owns
+       the ascending bars, and two chart icons side by side read as one thing. -->
   <div class="cell">
     <svg viewBox="0 0 24 24" fill="none" stroke="#8A90A2" stroke-width="1.7"
          stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="5" width="18" height="16" rx="2.4"/>
-      <path d="M3 10h18M8 3v4M16 3v4"/>
-      <path d="M7.4 14h3M7.4 17.6h3M13.6 14h3M13.6 17.6h3"/>
+      <circle cx="12" cy="9.2" r="5.8"/>
+      <path d="M8.4 14.2 6.6 21.4 12 18.5l5.4 2.9-1.8-7.2"/>
     </svg>
-    <div class="lbl">課表</div>
+    <div class="lbl">成績</div>
   </div>
 
   <div class="cell">

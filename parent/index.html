@@ -365,6 +365,11 @@
     <div id="exams"></div>
   </div>
 
+  <div class="card" id="sec-scores">
+    <h2>測驗成績</h2>
+    <div id="scores"></div>
+  </div>
+
   <div class="card" id="sec-special">
     <h2>特別班</h2>
     <div id="special"></div>
@@ -422,13 +427,22 @@
     // second code — the code alone is useless with nowhere to type it.
     bind:     [],
     hw:       ["sec-hw"],
+    // 'week' KEEPS its key and its screen even though 成績 took its menu button
+    // on 2026-08-30. Keys are additive, never renamed: a menu already sitting in
+    // a parent's LINE cannot be recalled, so the old 課表 button must keep
+    // landing somewhere real. The 首頁 tile links here too.
     week:     ["sec-week"],
+    // 成績 — the menu's third button since 2026-08-30. Its own card, NOT 進度's
+    // 近期測驗: this one is the child's WHOLE graded history with the year shown,
+    // while 進度 keeps a 12-row window as the evidence under the 覆蓋度 number.
+    // One renderer serves both; the difference is the limit argument.
+    score:    ["sec-scores"],
     fee:      ["sec-fee"],
     meal:     ["sec-meal"],
     progress: ["sec-progress", "sec-trend", "sec-units", "sec-exams"],
   };
   var VIEW_IDS = ["summary", "owe", "tiles", "notices", "sec-hw", "sec-week", "sec-fee", "sec-meal",
-                  "sec-progress", "sec-trend", "sec-units", "sec-exams", "sec-special"];
+                  "sec-progress", "sec-trend", "sec-units", "sec-exams", "sec-scores", "sec-special"];
 
   /** Which view the URL asks for; 'home' when it asks for nothing or for
    *  something unknown — opening the LIFF directly lands on 首頁, the same
@@ -679,6 +693,19 @@
       return;
     }
 
+    if (v === "score") {
+      // ONE query. This branch exists so 成績 does NOT fall through to progress
+      // below, which additionally pulls readiness_snapshots, archetype mastery
+      // and a chunked taxonomy join — every bit of it for cards this view does
+      // not mount. Falling through would have worked and been invisible, which
+      // is exactly how the pre-2026-08-19 twelve-queries-per-tap page behaved.
+      var sc = (await sb.from("scores")
+        .select("score_100, exams(name, exam_date, status)")
+        .eq("student_id", sid)).data || [];
+      renderExams(sc, "scores", null);
+      return;
+    }
+
     // progress
     var g = await Promise.all([
       sb.from("readiness_snapshots")
@@ -701,7 +728,7 @@
       part.forEach(function (l) { labels[l.archetype_id] = l; });
     }
     renderUnits(mast, labels);
-    renderExams(g[2].data || []);
+    renderExams(g[2].data || [], "exams", 12);
   }
 
   function kidById(id) {
@@ -1077,22 +1104,42 @@
     }).join("") || '<p class="empty">還沒有測驗紀錄。</p>';
   }
 
-  function renderExams(sc) {
-    var el = $("exams");
-    var rows = (sc || [])
+  /** The score table. Two callers, deliberately different:
+   *    renderExams(sc, "exams",  12)   — 進度's 「近期測驗」, evidence under the
+   *                                      覆蓋度 number, so a window is the point.
+   *    renderExams(sc, "scores", null) — 成績's 「測驗成績」, the WHOLE history
+   *                                      (Patty, 2026-08-30: parents see all of
+   *                                      their child's scores).
+   *
+   *  🔑 The full list prints the YEAR; the windowed one does not. `MM-DD` was
+   *  safe only while the list could not reach back past twelve exams — over a
+   *  multi-year history two 03-15 rows are indistinguishable, and a parent
+   *  comparing them would be comparing different school years.
+   *
+   *  Still filtered to `status === "graded"` with a non-null score, and that is
+   *  NOT a cap on "all": an exam still being marked has no final score to show,
+   *  and a mark that can still move must not be handed to a parent as one. Same
+   *  omit-don't-zero rule the tiles follow — absent is said, never zeroed. */
+  function renderExams(sc, elId, limit) {
+    var el = $(elId);
+    var all = (sc || [])
       .filter(function (r) { return r.exams && r.exams.status === "graded" && r.score_100 != null; })
-      .sort(function (a, b) { return (b.exams.exam_date || "").localeCompare(a.exams.exam_date || ""); })
-      .slice(0, 12);
+      .sort(function (a, b) { return (b.exams.exam_date || "").localeCompare(a.exams.exam_date || ""); });
+    var rows = limit == null ? all : all.slice(0, limit);
     if (!rows.length) {
       el.innerHTML = '<p class="empty">還沒有已批改的測驗。</p>';
       return;
     }
+    var full = limit == null;
     el.innerHTML = "<table><thead><tr><th>日期</th><th>測驗</th><th style=\"text-align:right\">分數</th></tr></thead><tbody>" +
       rows.map(function (r) {
-        return "<tr><td class=\"num\">" + esc((r.exams.exam_date || "").slice(5)) + "</td><td>" +
+        var d = String(r.exams.exam_date || "");
+        return "<tr><td class=\"num\">" + esc(full ? d : d.slice(5)) + "</td><td>" +
           esc(r.exams.name || "") + "</td><td style=\"text-align:right\"><b class=\"num\">" +
           Math.round(r.score_100) + "</b></td></tr>";
-      }).join("") + "</tbody></table>";
+      }).join("") + "</tbody></table>" +
+      (full ? '<p class="empty" style="margin-top:8px;font-size:.76rem">共 ' + all.length +
+              ' 次已批改的測驗；批改中的測驗要等老師完成後才會出現。</p>' : "");
   }
 
   // ── boot ──────────────────────────────────────────────────────────────────

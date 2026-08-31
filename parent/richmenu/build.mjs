@@ -1,4 +1,4 @@
-// Render richmenu.html → richmenu.png at exactly 2500×1686 (LINE "large").
+// Render richmenu.html → richmenu.png at exactly 2500×843 (LINE "compact").
 // Run from this directory:  node build.mjs
 // Uses the Playwright already installed for the app's PDF renderer.
 import { chromium } from "/Users/pattyhsu/chiawei/web/node_modules/playwright/index.mjs";
