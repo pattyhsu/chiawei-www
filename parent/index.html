@@ -168,6 +168,11 @@
   .uRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;font-size:.9rem;padding:7px 0}
   .uRow + .uRow{border-top:1px solid #F2F4F9}
   .uRow small{color:var(--muted);font-size:.74rem;display:block}
+  /* the score in 測驗成績 / 近期測驗. Right cell of .uRow, where 單元掌握 puts a
+     chip — a score is a number to read, not a status to categorise, so it is
+     weight and size rather than a coloured pill. tabular-nums keeps the column
+     of 100 / 84 / 7 aligned on the same stem. */
+  .uRow .sc{font-weight:800;font-size:1.06rem;letter-spacing:.01em}
   .chip{font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
   .c-mastered{background:#EEF1FC;color:var(--brand)}
   .c-near{background:#E9EDFB;color:var(--ink)}
@@ -1104,17 +1109,18 @@
     }).join("") || '<p class="empty">還沒有測驗紀錄。</p>';
   }
 
-  /** The score table. Two callers, deliberately different:
+  /** 測驗成績 / 近期測驗 rows. Two callers, differing only in the limit:
    *    renderExams(sc, "exams",  12)   — 進度's 「近期測驗」, evidence under the
    *                                      覆蓋度 number, so a window is the point.
    *    renderExams(sc, "scores", null) — 成績's 「測驗成績」, the WHOLE history
-   *                                      (Patty, 2026-08-30: parents see all of
-   *                                      their child's scores).
+   *                                      (Patty, 2026-08-30).
    *
-   *  🔑 The full list prints the YEAR; the windowed one does not. `MM-DD` was
-   *  safe only while the list could not reach back past twelve exams — over a
-   *  multi-year history two 03-15 rows are indistinguishable, and a parent
-   *  comparing them would be comparing different school years.
+   *  🔑 NOT a <table>. Three columns could not hold a full date, a 測驗 name and
+   *  a score inside a phone-width LIFF sheet: `2026-08-31` wrapped to `2026-08-`
+   *  / `31` and the name broke mid-phrase beside it. This reuses .uRow — the
+   *  same row 單元掌握 uses — so the name gets the full width and the date sits
+   *  under it as secondary text. That also let the date keep its YEAR, which is
+   *  what stops two 03-15 rows from different school years reading alike.
    *
    *  Still filtered to `status === "graded"` with a non-null score, and that is
    *  NOT a cap on "all": an exam still being marked has no final score to show,
@@ -1130,16 +1136,22 @@
       el.innerHTML = '<p class="empty">還沒有已批改的測驗。</p>';
       return;
     }
-    var full = limit == null;
-    el.innerHTML = "<table><thead><tr><th>日期</th><th>測驗</th><th style=\"text-align:right\">分數</th></tr></thead><tbody>" +
-      rows.map(function (r) {
-        var d = String(r.exams.exam_date || "");
-        return "<tr><td class=\"num\">" + esc(full ? d : d.slice(5)) + "</td><td>" +
-          esc(r.exams.name || "") + "</td><td style=\"text-align:right\"><b class=\"num\">" +
-          Math.round(r.score_100) + "</b></td></tr>";
-      }).join("") + "</tbody></table>" +
-      (full ? '<p class="empty" style="margin-top:8px;font-size:.76rem">共 ' + all.length +
-              ' 次已批改的測驗；批改中的測驗要等老師完成後才會出現。</p>' : "");
+    el.innerHTML = rows.map(function (r) {
+      var d = String(r.exams.exam_date || "");
+      // 補強練習 names end in their own date («… · 示範甲 · 2026-08-31»), which
+      // printed the same date twice in one row. Stripped only when the trailing
+      // date IS this exam's date, so a name that merely mentions another date
+      // survives intact.
+      var nm = String(r.exams.name || "").replace(/\s*[·・]\s*$/, "");
+      if (d) nm = nm.replace(new RegExp("\\s*[·・]?\\s*" + d + "\\s*$"), "");
+      return '<div class="uRow"><span>' + esc(nm || r.exams.name || "") +
+        "<small>" + esc(d) + "</small></span>" +
+        '<span class="sc num">' + Math.round(r.score_100) + "</span></div>";
+    }).join("") +
+    (limit == null
+      ? '<p class="empty" style="margin-top:10px;font-size:.76rem">共 ' + all.length +
+        ' 次已批改的測驗；批改中的測驗要等老師完成後才會出現。</p>'
+      : "");
   }
 
   // ── boot ──────────────────────────────────────────────────────────────────
