@@ -173,6 +173,16 @@
      weight and size rather than a coloured pill. tabular-nums keeps the column
      of 100 / 84 / 7 aligned on the same stem. */
   .uRow .sc{font-weight:800;font-size:1.06rem;letter-spacing:.01em}
+  /* 綁定另一個孩子 — 首頁 ONLY, and last. The 2026-08-20 removal was of a
+     control repeated on EVERY screen, which was furniture for the 134 of 145
+     families with one child; one quiet line at the bottom of one screen is a
+     different thing, and the office link (?s=bind) can't be the only way in
+     when a parent is holding the code already. Deliberately not a tile: tiles
+     carry a number a parent came to read, this is an errand. */
+  .bindMore{text-align:center;margin:4px 0 2px}
+  .bindMore a{display:inline-block;font-size:.82rem;color:var(--muted);
+    text-decoration:none;padding:9px 16px;border-radius:999px;
+    border:1px solid var(--line);background:#fff}
   .chip{font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
   .c-mastered{background:#EEF1FC;color:var(--brand)}
   .c-near{background:#E9EDFB;color:var(--ink)}
@@ -322,6 +332,7 @@
   <div id="tiles"></div>
   <div id="owe"></div>
   <div id="notices"></div>
+  <div class="bindMore" id="bindmore"><a href="?s=bind">＋ 綁定另一個孩子</a></div>
 
   <!-- 課程與作業 sits FIRST: it is the thing a parent opens this page for on a
        normal weekday. 學費 follows (a monthly nudge, not a daily one), then the
@@ -421,7 +432,7 @@
     // so its label lied, and there was no way back to the overview from 餐費
     // except tapping something that says homework. 'hw' KEPT its key (keys are
     // additive, never renamed), it just carries less now.
-    home:     ["summary", "tiles", "owe", "notices"],
+    home:     ["summary", "tiles", "owe", "notices", "bindmore"],
     special:  ["sec-special"],
     // 'bind' is a STATE, not a card set — it shows st-bind instead of st-report,
     // so its list is empty. It exists because the ＋綁定另一個孩子 button was
@@ -446,7 +457,7 @@
     meal:     ["sec-meal"],
     progress: ["sec-progress", "sec-trend", "sec-units", "sec-exams"],
   };
-  var VIEW_IDS = ["summary", "owe", "tiles", "notices", "sec-hw", "sec-week", "sec-fee", "sec-meal",
+  var VIEW_IDS = ["summary", "owe", "tiles", "notices", "bindmore", "sec-hw", "sec-week", "sec-fee", "sec-meal",
                   "sec-progress", "sec-trend", "sec-units", "sec-exams", "sec-scores", "sec-special"];
 
   /** Which view the URL asks for; 'home' when it asks for nothing or for
@@ -829,7 +840,11 @@
     var mlLow = mlB !== null && mlB < 500;
 
     var last = (snaps || []).length ? snaps[snaps.length - 1] : null;
-    var pgV = last ? last.readiness + " 分（已學範圍）" : "尚未累積";
+    // Math.round, like every other readiness surface (rdScore, the trend label).
+    // Without it the tile printed the raw numeric straight from Postgres —
+    // 「3.9752 分（已學範圍）」 — which reads as false precision on a number that
+    // is a weighted coverage estimate, not a measurement.
+    var pgV = last ? Math.round(last.readiness) + " 分（已學範圍）" : "尚未累積";
 
     var t = [["hw", "作業", hwV, td && td.homework ? "" : "q"],
              ["week", "課表", wkV, (week || []).length ? "" : "q"],
