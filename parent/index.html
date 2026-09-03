@@ -545,7 +545,7 @@
     $("bindbtn").onclick = async function () {
       var code = $("bindcode").value.trim().toUpperCase();
       $("binderr").textContent = "";
-      if (!/^[A-Z0-9]{8}$/.test(code)) { $("binderr").textContent = "綁定碼是 8 碼英數字，請再確認。"; return; }
+      if (!/^[A-Z0-9]{8}$/.test(code)) { $("binderr").textContent = "綁定碼是 8 碼，請再確認。"; return; }
       if (!$("consent").checked) { $("binderr").textContent = "請先閱讀並勾選同意個人資料保護說明。"; return; }
       $("bindbtn").disabled = true;
       var r = await sb.rpc("parent_bind", { p_code: code, p_consent_version: CONSENT_VERSION });
